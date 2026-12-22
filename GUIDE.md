@@ -1,6 +1,6 @@
 # LiteWall for Windows x64
 
-Run LiteWall.exe from a writable folder. Choose a local video. The tray icon has a white play symbol over a blue wave. Right-click for options, double-click to stop or restart playback. Launch again to open the picker. Exit from the tray before replacing the EXE.
+[Install or upgrade LiteWall](INSTALL.md). Start the app from the Start menu or run your portable EXE. If Tide.mp4 is present, a fresh copy opens with the sample. The tray icon has a white play symbol over a blue wave. Right-click for options, double-click to stop or restart playback. Launch again to open the picker. Exit from the tray before replacing the EXE.
 
 ## Performance and playback
 

@@ -5,23 +5,42 @@
 
 **Play a local video behind your Windows desktop icons. Open a fullscreen game and LiteWall releases both video players.**
 
-[**Download LiteWall.exe**](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/LiteWall.exe) · [Sample wallpaper](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/Tide.mp4) · [Release notes and checksums](https://github.com/CyberByteX-7/LiteWall/releases/latest)
+[**Download Windows installer**](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/LiteWall-Setup.msi) · [Portable EXE](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/LiteWall.exe) · [All downloads](https://github.com/CyberByteX-7/LiteWall/releases/latest)
 
-Windows 10 / 11 x64 · Portable · Native C++ · No account or installer
+Windows 10 / 11 x64 · Native C++ · No account required
 
 <img src="assets/tide.webp" width="800" alt="Tide sample wallpaper with overlapping turquoise, blue and violet waves">
 
-*Tide, an eight-second loop included in the release. Preview shows the video alone.*
+*Tide is an eight-second looping wallpaper. It's included in the installer.*
 
 </div>
 
-## Try it in a minute
+## Install LiteWall
 
-1. Save **LiteWall.exe** in a writable folder. For a first test, download **Tide.mp4** above.
-2. Run LiteWall and choose the video. Windows Media Foundation handles playback. H.264 MP4 is a good starting point.
-3. Find the blue wave icon in the system tray, including the hidden icons menu. **Right-click** for settings or **double-click** to pause and resume. Run the EXE again to choose another video.
+**New here? Choose [LiteWall-Setup.msi](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/LiteWall-Setup.msi).** It includes the app and sample video. You don't need the source ZIP, Visual Studio or FFmpeg.
 
-The executable is unsigned. Check its [SHA-256](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/SHA256SUMS.txt) with `Get-FileHash .\LiteWall.exe` or build from source. Settings live in `litewall.ini` beside the EXE.
+1. Close any previous copy by right-clicking the LiteWall wave near the clock and choosing **Exit LiteWall**.
+2. Double-click **LiteWall-Setup.msi** in Downloads. Choose **Next**, **Install**, then **Finish**.
+3. Open **Start**, search for **LiteWall** and launch it. On a fresh install, Tide starts behind your desktop icons when playback is allowed.
+4. Click **^** by the clock, right-click the blue wave and choose **Select Video Wallpaper…**. Pick a local MP4. Keep the file where it is so LiteWall can find it next time.
+
+**No window appeared?** LiteWall lives in the system tray. Check the status at the top of its right-click menu. On a laptop, plug in the charger or uncheck **Pause on Battery**. Minimize fullscreen apps to resume playback.
+
+**Prefer a portable app?** Save [LiteWall.exe](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/LiteWall.exe) in its own writable folder. Run it to choose a local video. Optionally put [Tide.mp4](https://github.com/CyberByteX-7/LiteWall/releases/latest/download/Tide.mp4) beside it for sample playback. Use one edition at a time.
+
+Both downloads are unsigned. [Verify a download, upgrade from 1.0 or uninstall](INSTALL.md).
+
+## New in 1.1
+
+| Tray command | What it does |
+| --- | --- |
+| **Start with Windows** | Launches LiteWall at sign-in after you confirm. Off by default. |
+| **Play Tide sample** | Switches to the included wallpaper when Tide.mp4 is present. |
+| **Show video in Explorer** | Opens the folder and selects the current file. |
+| **Quick help** | Shows controls and tips even when you're offline. |
+
+Double-click the tray icon to pause or resume. Run LiteWall again to open the file picker.
+
 
 ## What changes when you open a game?
 
@@ -38,7 +57,7 @@ LiteWall checks for fullscreen windows about once a second. When it detects one,
 
 Audio starts muted. LiteWall uses Win32 and MFPlay in one process, with no embedded browser or downloaded player. [Full guide and troubleshooting](GUIDE.md)
 
-## Measurements from one Windows PC
+## Measurements from one Windows PC (v1.0)
 
 With a 20-second 1080p30 clip and preloading on, the working set averaged **20.5 MiB** across 130 samples over 65 seconds and peaked at **75.5 MiB**. Private commit was about **191 MiB** at the end. LiteWall asks Windows to trim the working set during playback, which can cause pages to be read back later. These figures don't measure VRAM or guarantee a memory cap.
 
@@ -53,6 +72,8 @@ Install Visual Studio Build Tools with **Desktop development with C++** and the 
 ```
 
 The build produces `LiteWall.exe` with the tray icon embedded. For optional video conversion, see [Optimize.ps1](GUIDE.md#optional-conversion). The [Tide generator](assets/tide.py) uses Python, NumPy and FFmpeg. These tools aren't needed to run LiteWall.
+
+To build the MSI, put the [released Tide.mp4](https://github.com/CyberByteX-7/LiteWall/releases/download/v1.1.0/Tide.mp4) in `assets`, add WiX 3.14.1 binaries to PATH and run `.\package.bat`. It builds the EXE first and embeds both files in the installer.
 
 ## Help improve LiteWall
 

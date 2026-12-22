@@ -11,3 +11,8 @@
 *.m4v
 .vs/
 .vscode/
+*.wixobj
+*.wixpdb
+*.msi
+*.cab
+*.log

@@ -7,6 +7,7 @@
 #endif
 
 #include <windows.h>
+#include <shlobj.h>
 #include <wtsapi32.h>
 #include <dwmapi.h>
 #pragma comment(lib,"dwmapi.lib")
@@ -575,6 +576,44 @@ void Monitor(){
     if(failures>=3) ShowBalloon(L"LiteWall",L"Playback stopped. Select another video or choose Reload wallpaper.",NIIF_WARNING);
 }
 
+std::wstring BesideApp(LPCWSTR name) {
+    return g_app.iniPath.substr(0,g_app.iniPath.find_last_of(L"\\")+1)+name;
+}
+
+std::wstring StartupLink() {
+    wchar_t folder[MAX_PATH]{};
+    if (FAILED(SHGetFolderPathW(nullptr,CSIDL_STARTUP,nullptr,SHGFP_TYPE_CURRENT,folder))) return {};
+    return std::wstring(folder)+L"\\LiteWall - CyberByteX-7.lnk";
+}
+
+// Run only after a user explicitly selects the sign-in menu item.
+void ToggleStartup() {
+    auto path=StartupLink();
+    if (path.empty()) return;
+    bool enabled=PathFileExistsW(path.c_str())!=FALSE;
+    if (MessageBoxW(nullptr,enabled ? L"Remove the LiteWall sign-in shortcut?" :
+        L"Start this copy of LiteWall each time you sign in to Windows?",
+        L"LiteWall",MB_YESNO|MB_DEFBUTTON2)!=IDYES) return;
+    if (enabled) {
+        if (!DeleteFileW(path.c_str())) ShowBalloon(L"LiteWall",L"Unable to remove the shortcut.",NIIF_WARNING);
+        return;
+    }
+    IShellLinkW* link=nullptr;
+    IPersistFile* file=nullptr;
+    wchar_t exe[MAX_PATH]{};
+    HRESULT hr=CoCreateInstance(CLSID_ShellLink,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&link));
+    if (SUCCEEDED(hr)) {
+        DWORD len=GetModuleFileNameW(nullptr,exe,MAX_PATH);
+        hr=len && len<MAX_PATH ? link->SetPath(exe) : E_FAIL;
+        if (SUCCEEDED(hr)) hr=link->SetArguments(L"--startup");
+        if (SUCCEEDED(hr)) hr=link->QueryInterface(IID_PPV_ARGS(&file));
+        if (SUCCEEDED(hr)) hr=file->Save(path.c_str(),TRUE);
+    }
+    if (file) file->Release();
+    if (link) link->Release();
+    if (FAILED(hr)) ShowBalloon(L"LiteWall",L"Unable to create a sign-in shortcut.",NIIF_WARNING);
+}
+
 void ShowTrayMenu(HWND hwnd) {
     HMENU menu = CreatePopupMenu();
     if (!menu) return;
@@ -594,6 +633,8 @@ void ShowTrayMenu(HWND hwnd) {
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
 
     AppendMenuW(menu, MF_STRING, IDM_OPEN, L"Select Video Wallpaper...");
+    if(LocalVideo(BesideApp(L"Tide.mp4"))) AppendMenuW(menu,MF_STRING,1020,L"Play Tide sample");
+    AppendMenuW(menu,MF_STRING|(g_app.videoPath.empty()?MF_GRAYED:0),1021,L"Show video in Explorer");
     AppendMenuW(menu, MF_STRING, IDM_PAUSE_RESUME, g_app.userPaused ? L"Resume" : L"Pause");
     AppendMenuW(menu, MF_STRING | (g_app.muted ? MF_CHECKED : 0), IDM_MUTE, L"Mute Audio");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -614,6 +655,8 @@ void ShowTrayMenu(HWND hwnd) {
     for(auto& m:choices) AppendMenuW(screens,MF_STRING|(display==m.szDevice?MF_CHECKED:0),k++,m.szDevice);
     AppendMenuW(menu,MF_POPUP,(UINT_PTR)screens,L"Display");
     AppendMenuW(menu,MF_STRING,1014,L"Reload wallpaper");
+    toggle(1022,PathFileExistsW(StartupLink().c_str())!=FALSE,L"Start with Windows");
+    AppendMenuW(menu,MF_STRING,1023,L"Quick help");
     AppendMenuW(menu,MF_STRING,1015,L"Reset preferences...");
     AppendMenuW(menu, MF_STRING, IDM_TRIM_RAM, L"Trim RAM Now");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -694,6 +737,28 @@ LRESULT CALLBACK TrayWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
             SaveConfig(); Refresh(); return 0;
         }
         switch (LOWORD(wParam)) {
+        case 1020: {
+            auto sample=BesideApp(L"Tide.mp4");
+            if(LocalVideo(sample)){
+                g_app.videoPath=sample; g_app.userPaused=false;
+                SaveConfig(); Refresh();
+            }
+            break;
+        }
+        case 1021: {
+            auto id=ILCreateFromPathW(g_app.videoPath.c_str());
+            if(id){SHOpenFolderAndSelectItems(id,0,nullptr,0); ILFree(id);}
+            else ShowBalloon(L"LiteWall",L"File missing. Select another video.",NIIF_WARNING);
+            break;
+        }
+        case 1022: ToggleStartup(); break;
+        case 1023:
+            MessageBoxW(nullptr,L"Right-click the wave icon to choose a video or change settings.\n"
+                L"Double-click it to pause or resume. Use a local H.264 MP4 for best compatibility.\n\n"
+                L"If the desktop looks still, check the status at the top of the menu. Battery power or a fullscreen app can stop playback.\n\n"
+                L"Choose Exit LiteWall before updating or uninstalling.",
+                L"LiteWall 1.1 | Quick help",MB_OK|MB_ICONINFORMATION);
+            break;
         case 1016: quiet=!quiet; SaveConfig(); Monitor(); break;
         case 1017: pauseColor=!pauseColor; SaveConfig(); Monitor(); break;
         case 1010: desktopOnly=!desktopOnly; SaveConfig(); Monitor(); break;
@@ -782,11 +847,12 @@ LRESULT CALLBACK TrayWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    const bool startup=lpCmdLine && !wcscmp(lpCmdLine,L"--startup");
     HANDLE mutex = CreateMutexW(nullptr, TRUE, kMutexName);
     if (!mutex) return 1;
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         HWND existing = FindWindowW(kAppClassName, L"LiteWall");
-        if (existing) {
+        if (existing && !startup) {
             DWORD pid = 0;
             GetWindowThreadProcessId(existing, &pid);
             AllowSetForegroundWindow(pid);
@@ -803,6 +869,8 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
 
     InitIniPath();
     LoadConfig();
+    if(g_app.videoPath.empty() && LocalVideo(BesideApp(L"Tide.mp4")))
+        g_app.videoPath=BesideApp(L"Tide.mp4");
 
     // Support command-line video path: litewall.exe "C:\path\to\loop.mp4"
     int argc = 0;
@@ -858,7 +926,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR lpCmdLine, int) {
         SaveConfig(); Monitor();
     } else {
         g_app.videoPath.clear();
-        PostMessageW(g_app.hwndTray, WM_COMMAND, IDM_OPEN, 0);
+        if(!startup) PostMessageW(g_app.hwndTray, WM_COMMAND, IDM_OPEN, 0);
     }
 
     TrimWorkingSet();

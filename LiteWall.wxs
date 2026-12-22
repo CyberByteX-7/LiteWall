@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="LiteWall" Version="1.1.0" Language="1033"
+           Manufacturer="CyberByteX-7" UpgradeCode="81B205EA-EC9A-4CC5-9BB6-DF0BA4DD2A79">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited" Platform="x64" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of LiteWall is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="LiteWall.ico" SourceFile="LiteWall.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LiteWall.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/CyberByteX-7/LiteWall" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+
+          <Directory Id="INSTALLFOLDER" Name="LiteWall">
+            <Component Id="Application" Guid="029A4AF8-0C00-42AC-9D08-A41250351BCF" Win64="yes">
+              <RegistryValue Root="HKCU" Key="Software\CyberByteX-7\LiteWall" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+              <File Id="AppExe" Source="LiteWall.exe" />
+              <File Id="Sample" Source="assets\Tide.mp4" />
+              <Shortcut Id="MenuLink" Directory="ProgramMenuFolder" Name="LiteWall" WorkingDirectory="INSTALLFOLDER"
+                        Target="[#AppExe]" Icon="LiteWall.ico" />
+              <RemoveFolder Id="AppFolder" On="uninstall" Directory="INSTALLFOLDER" />
+              <RemoveFile Id="StartupLink" Directory="StartupFolder" Name="LiteWall - CyberByteX-7.lnk" On="uninstall" />
+            </Component>
+          </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+      <Directory Id="StartupFolder" />
+    </Directory>
+    <Feature Id="Main" Title="LiteWall" Level="1">
+      <ComponentRef Id="Application" />
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
+    </UI>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Open LiteWall from Start to play Tide. Right-click the blue wave in the system tray to choose your video." />
+  </Product>
+</Wix>
