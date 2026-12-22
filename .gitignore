@@ -1,0 +1,13 @@
+*.exe
+*.ini
+*.res
+*.obj
+*.pdb
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wmv
+*.m4v
+.vs/
+.vscode/
