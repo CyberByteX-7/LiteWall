@@ -16,3 +16,17 @@
 *.msi
 *.cab
 *.log
+*.bak
+*.dmp
+*.mdmp
+*.etl
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

@@ -57,11 +57,11 @@ LiteWall checks for fullscreen windows about once a second. When it detects one,
 
 Audio starts muted. LiteWall uses Win32 and MFPlay in one process, with no embedded browser or downloaded player. [Full guide and troubleshooting](GUIDE.md)
 
-## Measurements from one Windows PC (v1.0)
+## Memory and privacy
 
-With a 20-second 1080p30 clip and preloading on, the working set averaged **20.5 MiB** across 130 samples over 65 seconds and peaked at **75.5 MiB**. Private commit was about **191 MiB** at the end. LiteWall asks Windows to trim the working set during playback, which can cause pages to be read back later. These figures don't measure VRAM or guarantee a memory cap.
+Loop preloading keeps a second player ready. Disable it to reduce memory use. The tray displays the Windows working set, which can change as Windows moves pages in and out of memory. It excludes GPU memory.
 
-Three player handoffs measured 0–16 ms from the play request to its callback. That measures player events, not actual frame presentation. A separate fullscreen test window triggered player teardown and recovery. Game FPS, GPU power and anti-cheat compatibility haven't been benchmarked.
+LiteWall stores the selected video path and preferences locally in `litewall.ini`. To share LiteWall, send the [release link](https://github.com/CyberByteX-7/LiteWall/releases/latest). Keep your settings file, private videos and diagnostic logs out of public posts.
 
 ## Build locally
 

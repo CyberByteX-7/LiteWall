@@ -4,14 +4,12 @@ about: Report a loop, display, or game pause issue
 title: "[Playback] "
 ---
 
+**This issue will be public.** Leave out names, account details, file paths, screenshots of your desktop, private videos, settings files and system logs.
+
 ### What happened?
-Include what you expected and the shortest way to reproduce it.
+Describe what you expected and the shortest way to reproduce the problem.
 
-### Setup
-- LiteWall release and Windows build
-- GPU and driver
-- Display resolution, scaling, refresh rate, HDR and number of monitors
-- Video codec, dimensions, frame rate and duration
-- Preload next loop and auto-pause settings
-
-Does it also happen with Tide.mp4? For memory reports, specify working set or private commit and when you measured. Please remove personal paths and private media.
+### Playback
+- LiteWall release
+- Does it happen with the public Tide sample?
+- Which playback or auto-pause options were enabled?
